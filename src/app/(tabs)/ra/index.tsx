@@ -67,7 +67,7 @@ export default function RaScreen() {
   const currentIndex = last && last.circle === circle ? (stepPosition(last.id)?.index ?? -1) : -1;
 
   return (
-    <TabScreen title="RA mode" subtitle="Your cheat sheet for running circle.">
+    <TabScreen title="RA Mode" subtitle="Your cheat sheet for running circle.">
       <View
         accessibilityRole="tablist"
         style={[styles.segments, { backgroundColor: colors.surface, borderColor: colors.divider }]}>

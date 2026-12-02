@@ -1,6 +1,6 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, ListNumbers } from 'phosphor-react-native';
+import { ArrowLeft, ArrowRight } from 'phosphor-react-native';
 import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,17 +42,17 @@ export default function RaStepScreen() {
       <View style={styles.page}>
         <View style={styles.header}>
           <View style={styles.headerRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back to all steps"
+              onPress={goToOutline}
+              hitSlop={8}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.pressedIcon]}>
+              <ArrowLeft size={24} weight="bold" color={colors.textPrimary} />
+            </Pressable>
             <Text variant="label" color="textSecondary">
               {`${CIRCLE_NAMES[step.circle].toUpperCase()} · STEP ${index + 1} OF ${total}`}
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="All steps"
-              onPress={goToOutline}
-              hitSlop={4}
-              style={[styles.iconButton, { borderColor: colors.divider, backgroundColor: colors.surface }]}>
-              <ListNumbers size={22} color={colors.textPrimary} />
-            </Pressable>
           </View>
           <View style={styles.progress} accessible={false}>
             {Array.from({ length: total }, (_, i) => (
@@ -88,18 +88,22 @@ export default function RaStepScreen() {
           <View style={styles.nav}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={prev ? `Back to ${prev.title}` : 'Back to all steps'}
-              onPress={() => (prev ? goToStep(prev.id) : goToOutline())}
+              accessibilityLabel={prev ? `Previous step: ${prev.title}` : 'Previous step'}
+              accessibilityState={{ disabled: !prev }}
+              disabled={!prev}
+              onPress={() => prev && goToStep(prev.id)}
               style={({ pressed }) => [
                 styles.navButton,
                 styles.back,
                 { borderColor: colors.divider, backgroundColor: colors.surface },
+                !prev && styles.disabled,
                 pressed && styles.pressed,
               ]}>
-              <Text variant="bodyBold">Back</Text>
+              <Text variant="bodyBold">Previous</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={next ? `Next step: ${next.title}` : 'Done, back to all steps'}
               onPress={() => (next ? goToStep(next.id) : goToOutline())}
               style={({ pressed }) => [
                 styles.navButton,
@@ -108,7 +112,7 @@ export default function RaStepScreen() {
                 pressed && styles.pressed,
               ]}>
               <Text variant="bodyBold" style={{ color: colors.onAccent }} numberOfLines={1}>
-                {next ? `Next: ${next.title}` : 'Done. On on!'}
+                {next ? 'Next' : 'Done. On on!'}
               </Text>
               {next ? <ArrowRight size={20} weight="bold" color={colors.onAccent} /> : null}
             </Pressable>
@@ -123,8 +127,9 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   page: { flex: 1, maxWidth: 720, width: '100%', alignSelf: 'center' },
   header: { paddingHorizontal: space.md, paddingTop: space.sm, gap: space.sm + 4 },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  iconButton: { width: 44, height: 44, borderRadius: radius.card, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginLeft: -space.sm },
+  iconButton: { width: TAP, height: TAP, borderRadius: TAP / 2, alignItems: 'center', justifyContent: 'center' },
+  pressedIcon: { opacity: 0.5 },
   progress: { flexDirection: 'row', gap: space.xs },
   segment: { flex: 1, height: 4, borderRadius: 2 },
   body: { paddingHorizontal: space.md, paddingTop: space.md, paddingBottom: space.lg, gap: space.sm },
@@ -138,4 +143,5 @@ const styles = StyleSheet.create({
   back: { flex: 1, borderWidth: 1 },
   forward: { flex: 2, flexDirection: 'row', gap: space.sm, paddingHorizontal: space.md },
   pressed: { transform: [{ scale: 0.97 }] },
+  disabled: { opacity: 0.4 },
 });
